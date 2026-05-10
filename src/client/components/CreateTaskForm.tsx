@@ -3,12 +3,13 @@ import { trpc } from "@/client/trpc";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-const PLACEHOLDER_USER_ID = "00000000-0000-0000-0000-000000000001";
-
 export default function CreateTaskForm() {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [userId, setUserId] = useState("");
+
+  const { data: users } = trpc.users.list.useQuery();
 
   const createMutation = trpc.tasks.create.useMutation({
     onSuccess: () => {
@@ -22,17 +23,33 @@ export default function CreateTaskForm() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim() || !userId) return;
 
     createMutation.mutate({
       title: title.trim(),
       description: description.trim() || undefined,
-      userId: PLACEHOLDER_USER_ID,
+      userId,
     });
   }
 
   return (
     <form onSubmit={handleSubmit} style={{ marginBottom: 24 }}>
+      <div style={{ marginBottom: 8 }}>
+        <select
+          value={userId}
+          onChange={(e) => setUserId(e.target.value)}
+          required
+          style={{ width: "100%", padding: "6px 8px", boxSizing: "border-box" }}
+        >
+          <option value="">Selecione um usuário</option>
+          {users?.map((user) => (
+            <option key={user.id} value={user.id}>
+              {user.name} ({user.email})
+            </option>
+          ))}
+        </select>
+      </div>
+
       <div style={{ marginBottom: 8 }}>
         <input
           type="text"
@@ -43,6 +60,7 @@ export default function CreateTaskForm() {
           style={{ width: "100%", padding: "6px 8px", boxSizing: "border-box" }}
         />
       </div>
+
       <div style={{ marginBottom: 8 }}>
         <textarea
           placeholder="Descrição (opcional)"
@@ -52,9 +70,10 @@ export default function CreateTaskForm() {
           style={{ width: "100%", padding: "6px 8px", boxSizing: "border-box" }}
         />
       </div>
+
       <button
         type="submit"
-        disabled={createMutation.isPending}
+        disabled={createMutation.isPending || !userId}
         style={{ padding: "6px 16px", cursor: "pointer" }}
       >
         {createMutation.isPending ? "Criando..." : "Criar tarefa"}
