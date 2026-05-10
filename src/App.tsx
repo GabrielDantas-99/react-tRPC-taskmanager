@@ -1,15 +1,20 @@
-import { trpc } from "./client/trpc";
+import CreateTaskForm from "./client/components/CreateTaskForm";
+import TaskList from "./client/components/TaskList";
 
 export default function App() {
-  const { data: tasks, isLoading, error } = trpc.tasks.list.useQuery();
-
-  if (isLoading) return <p>Carregando...</p>;
-  if (error) return <p>Erro: {error.message}</p>;
-
   return (
-    <div>
-      <h1>Task Manager</h1>
-      <p>{tasks?.length ?? 0} tarefa(s) no banco.</p>
+    <div
+      style={{
+        maxWidth: 600,
+        margin: "40px auto",
+        padding: "0 16px",
+        fontFamily: "sans-serif",
+      }}
+    >
+      <h1 style={{ marginBottom: 24 }}>Task Manager</h1>
+      <CreateTaskForm />
+      <hr style={{ margin: "24px 0" }} />
+      <TaskList />
     </div>
   );
 }
