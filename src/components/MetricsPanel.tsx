@@ -1,17 +1,7 @@
+import { TASK_STATUS_COLOR, TASK_STATUS_LABEL } from "@/types";
+
 import { trpc } from "@/client/trpc";
 import { useMemo } from "react";
-
-const STATUS_COLOR: Record<string, string> = {
-  todo: "#94a3b8",
-  in_progress: "#f59e0b",
-  done: "#22c55e",
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  todo: "A fazer",
-  in_progress: "Em progresso",
-  done: "Concluído",
-};
 
 export default function MetricsPanel() {
   const { data, isLoading, error } = trpc.tasks.metrics.useQuery();
@@ -56,7 +46,9 @@ export default function MetricsPanel() {
                 }}
               >
                 <span style={{ fontSize: 13 }}>
-                  {STATUS_LABEL[row.status] ?? row.status}
+                  {TASK_STATUS_LABEL[
+                    row.status as keyof typeof TASK_STATUS_LABEL
+                  ] ?? row.status}
                 </span>
                 <span style={{ fontSize: 13, color: "#64748b" }}>
                   {row.count} ({row.percentage}%)
@@ -68,7 +60,10 @@ export default function MetricsPanel() {
                 <div
                   style={{
                     width: `${row.percentage}%`,
-                    background: STATUS_COLOR[row.status] ?? "#94a3b8",
+                    background:
+                      TASK_STATUS_COLOR[
+                        row.status as keyof typeof TASK_STATUS_COLOR
+                      ] ?? "#94a3b8",
                     borderRadius: 4,
                     height: "100%",
                     transition: "width 0.3s ease",

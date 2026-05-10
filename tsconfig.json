@@ -11,20 +11,19 @@
     "noUncheckedIndexedAccess": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "ignoreDeprecations": "5.0",
     "baseUrl": ".",
     "paths": {
       "@/*": [
         "src/*"
       ]
     },
-    "outDir": "dist",
-    "jsx": "react-jsx"
+    "outDir": "dist"
   },
   "include": [
     "src",
     "server.ts",
-    "drizzle.config.ts",
-    "test-server.ts"
+    "drizzle.config.ts"
   ],
   "exclude": [
     "node_modules"
