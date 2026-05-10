@@ -1,6 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 import { publicProcedure, router } from "../trpc";
-import { taskStatusEnum, tasks } from "@/db/schema";
+import { taskStatusEnum, tasks, users } from "@/db/schema";
 
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -29,6 +29,55 @@ export const tasksRouter = router({
         .where(conditions.length > 0 ? and(...conditions) : undefined)
         .orderBy(tasks.createdAt);
     }),
+
+  metrics: publicProcedure.query(async ({ ctx }) => {
+    const byStatus = await ctx.db.execute(sql`
+      SELECT
+        status,
+        COUNT(*)::int                                            AS count,
+        ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 1)     AS percentage
+      FROM tasks
+      GROUP BY status
+      ORDER BY status
+    `);
+
+    const byUser = await ctx.db
+      .select({
+        userId: users.id,
+        userName: users.name,
+        total: count(tasks.id),
+      })
+      .from(users)
+      .leftJoin(tasks, eq(tasks.userId, users.id))
+      .groupBy(users.id, users.name)
+      .orderBy(users.name);
+
+    const totalsResult = await ctx.db.execute(sql`
+      SELECT
+        COUNT(*)::int                                                    AS total,
+        COUNT(*) FILTER (WHERE status = 'done')::int                    AS done,
+        ROUND(
+          COUNT(*) FILTER (WHERE status = 'done') * 100.0
+          / NULLIF(COUNT(*), 0),
+        1)                                                               AS completion_rate
+      FROM tasks
+    `);
+    const totals = totalsResult.rows[0];
+
+    return {
+      byStatus: byStatus.rows as Array<{
+        status: string;
+        count: number;
+        percentage: number;
+      }>,
+      byUser,
+      totals: totals as {
+        total: number;
+        done: number;
+        completion_rate: number;
+      },
+    };
+  }),
 
   create: publicProcedure
     .input(
