@@ -1,6 +1,6 @@
-import CreateTaskForm from "./client/components/CreateTaskForm";
-import MetricsPanel from "./client/components/MetricsPanel";
-import TaskList from "./client/components/TaskList";
+import CreateTaskForm from "./components/CreateTaskForm";
+import MetricsPanel from "./components/MetricsPanel";
+import TaskList from "./components/TaskList";
 
 export default function App() {
   return (
