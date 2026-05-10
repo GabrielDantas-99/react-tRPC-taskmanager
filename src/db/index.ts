@@ -5,7 +5,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 
 const pool = new Pool({
   connectionString:
-    process.env.DATABASE_URL ?? "postgresql://locahost:5432/task_manager",
+    "postgresql://postgres:postgres@localhost:5432/task_manager",
   max: 10,
 });
 
